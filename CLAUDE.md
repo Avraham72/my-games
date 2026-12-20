@@ -35,6 +35,9 @@ and garbled): answer in Hebrew. `README.md` (Hebrew) describes the app. Built th
     pauses when the app is hidden. Controls: swipe (continuous), arrows/WASD, the on-screen pad.
   - `g2048/` - tiles with ids positioned by CSS vars (`--r`/`--c`) so they slide; merged tiles stay one move as
     `gone` under the new one. The round in progress is saved (`my-games-2048-board`); the "won" overlay once at 2048.
+  - `tictactoe/` - modes: easy computer (wins if it can, blocks half the time, else random), hard (memoized minimax,
+    never loses - checked over every game), two players on one phone. The player is X; rounds take turns starting.
+    Score = wins in a row against the computer (a draw keeps it, a loss ends it); two-player rounds don't count.
 - `src/lib/best.ts` - best scores, localStorage `my-games-best` (`{ [gameId]: score }`).
 - `src/lib/controls.ts` - `Dir`, `useArrowKeys`, `useSwipe` (pointer events; the board needs `touch-action: none`,
   which `.board` has).

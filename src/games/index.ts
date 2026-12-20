@@ -3,5 +3,6 @@
 import type { GameInfo } from "./types";
 import snake from "./snake";
 import g2048 from "./g2048";
+import tictactoe from "./tictactoe";
 
-export const GAMES: GameInfo[] = [snake, g2048];
+export const GAMES: GameInfo[] = [snake, g2048, tictactoe];

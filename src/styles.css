@@ -108,3 +108,24 @@ button { font: inherit; color: inherit; cursor: pointer; }
 .tile-face.merged { animation: pop 0.2s 0.1s ease-out; }
 @keyframes appear { from { transform: scale(0); } to { transform: scale(1); } }
 @keyframes pop { 50% { transform: scale(1.15); } }
+
+/* tic-tac-toe */
+.modes { display: flex; gap: 6px; width: 100%; }
+.mode {
+  flex: 1; padding: 9px 4px; border-radius: 14px; border: 3px solid var(--line); background: var(--panel);
+  font-weight: 800; font-size: 0.95rem; color: var(--muted);
+}
+.mode.on { background: #ff6b8b; color: #fff; }
+.ttt-status { font-size: 1.3rem; font-weight: 900; min-height: 1.6em; }
+.ttt { display: grid; grid-template-columns: repeat(3, 1fr); grid-template-rows: repeat(3, 1fr); gap: 3%; padding: 3%; background: #102036; }
+.ttt-cell {
+  border: 3px solid var(--line); border-radius: 14px; background: #1b3352; display: grid; place-items: center;
+  padding: 0; min-height: 0;
+}
+.ttt { container-type: inline-size; }
+.ttt-cell.win { background: #ffd27a; }
+.ttt-mark { font-size: 17cqw; font-weight: 900; line-height: 1; animation: appear 0.15s ease-out; }
+.ttt-mark.X, .tally .X { color: #5aa9ff; }
+.ttt-mark.O, .tally .O { color: #ff6b8b; }
+.ttt-cell.win .ttt-mark { color: var(--line); }
+.tally { display: flex; gap: 18px; font-weight: 800; }
