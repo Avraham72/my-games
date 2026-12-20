@@ -36,16 +36,22 @@ export function useArrowKeys(onDir: (d: Dir) => void) {
  * `touch-action: none` (the .board class has it) so the page doesn't scroll instead.
  * `continuous`: report a new direction during one long drag too (Snake), not only once per touch.
  */
-export function useSwipe(onDir: (d: Dir) => void, continuous = false) {
+export function useSwipe(onDir: (d: Dir) => void, continuous = false, onTap?: () => void) {
   // a plain object kept for the component's life, changed only in the handlers
   const [touch] = useState(() => ({
     x: 0,
     y: 0,
     active: false,
-    start(x: number, y: number) {
+    /** a direction was reported during this touch (so lifting the finger isn't a tap) */
+    moved: false,
+    start(x: number, y: number, fresh = true) {
       this.x = x;
       this.y = y;
       this.active = true;
+      if (fresh) this.moved = false;
+    },
+    markMoved() {
+      this.moved = true;
     },
     stop() {
       this.active = false;
@@ -57,12 +63,16 @@ export function useSwipe(onDir: (d: Dir) => void, continuous = false) {
     const dx = e.clientX - touch.x;
     const dy = e.clientY - touch.y;
     if (Math.max(Math.abs(dx), Math.abs(dy)) < MIN) {
-      if (end) touch.stop();
+      if (end) {
+        if (!touch.moved) onTap?.();
+        touch.stop();
+      }
       return;
     }
     const d: Dir = Math.abs(dx) > Math.abs(dy) ? (dx > 0 ? "right" : "left") : dy > 0 ? "down" : "up";
     onDir(d);
-    if (continuous && !end) touch.start(e.clientX, e.clientY);
+    touch.markMoved();
+    if (continuous && !end) touch.start(e.clientX, e.clientY, false);
     else touch.stop();
   };
   return {

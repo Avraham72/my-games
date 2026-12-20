@@ -129,3 +129,98 @@ button { font: inherit; color: inherit; cursor: pointer; }
 .ttt-mark.O, .tally .O { color: #ff6b8b; }
 .ttt-cell.win .ttt-mark { color: var(--line); }
 .tally { display: flex; gap: 18px; font-weight: 800; }
+
+/* memory: cards that turn over */
+.memory { display: grid; grid-template-columns: repeat(4, 1fr); grid-template-rows: repeat(4, 1fr); gap: 2.5%; padding: 2.5%; background: #102036; container-type: inline-size; }
+.mem-card { padding: 0; border: none; background: none; perspective: 600px; min-height: 0; }
+.mem-inner { position: relative; display: block; width: 100%; height: 100%; transition: transform 0.3s; transform-style: preserve-3d; }
+.mem-card.up .mem-inner { transform: rotateY(180deg); }
+.mem-back, .mem-front {
+  position: absolute; inset: 0; display: grid; place-items: center; border-radius: 12px; border: 3px solid var(--line);
+  backface-visibility: hidden; -webkit-backface-visibility: hidden;
+}
+.mem-back { background: #c77dff; font-size: 8cqw; font-weight: 900; color: #fff; }
+.mem-front { background: #eef4ff; font-size: 12cqw; transform: rotateY(180deg); }
+.mem-card.done .mem-front { background: #bff3df; }
+
+/* four in a row: 7 column buttons of 6 holes */
+.c4 { aspect-ratio: 7 / 6; display: flex; gap: 1.5%; padding: 2%; background: #4b2fb8; }
+.c4-col { flex: 1; display: grid; grid-template-rows: repeat(6, 1fr); gap: 1.2%; padding: 0; border: none; background: none; min-width: 0; }
+.c4-col:active { background: rgba(255,255,255,0.08); border-radius: 10px; }
+.c4-hole { min-height: 0; border-radius: 50%; background: #0e1a2b; position: relative; }
+.c4-hole.win { box-shadow: 0 0 0 4px #fff; }
+.c4-disc { position: absolute; inset: 6%; border-radius: 50%; border: 3px solid var(--line); }
+.c4-disc.R, .tally .R { background: #4fd1a5; color: #4fd1a5; }
+.c4-disc.Y, .tally .Y { background: #ff6b8b; color: #ff6b8b; }
+.tally .R, .tally .Y { background: none; }
+.c4-disc.fall { animation: c4fall 0.3s cubic-bezier(0.5, 0, 1, 1); }
+@keyframes c4fall { from { transform: translateY(calc(-120% * (var(--row) + 1))); } }
+
+/* minesweeper */
+.mines { display: grid; grid-template-columns: repeat(var(--w), 1fr); gap: 2px; padding: 2px; background: #0b1320; container-type: inline-size; }
+.mine-cell {
+  min-height: 0; padding: 0; border: none; border-radius: 5px; background: #2a4870; font-size: 5.5cqw; font-weight: 900;
+  box-shadow: inset 0 -3px 0 rgba(0,0,0,0.3);
+}
+.mine-cell.open { background: #16294a; box-shadow: none; }
+.mine-cell.boom { background: #ff6b8b; }
+
+/* color sequence: four pads */
+.simon { display: grid; grid-template-columns: 1fr 1fr; grid-template-rows: 1fr 1fr; gap: 5%; padding: 6%; background: #102036; }
+.simon-pad {
+  border: 4px solid var(--line); background: var(--pad); opacity: 0.45; transition: opacity 0.08s, transform 0.08s;
+  touch-action: manipulation;
+}
+.simon-pad { border-radius: 26px; }
+.simon-pad.lit { opacity: 1; transform: scale(1.04); box-shadow: 0 0 30px var(--pad); }
+
+/* falling blocks */
+.blocks { aspect-ratio: 5 / 9; width: auto; height: min(calc(100dvh - 300px), 200vw); max-width: 100%; }
+.blocks canvas, .runner canvas, .bricks canvas { width: 100%; height: 100%; display: block; }
+.blocks-info { display: flex; gap: 14px; align-items: center; font-weight: 800; }
+.blocks-next { display: flex; align-items: center; gap: 6px; }
+.blocks-next canvas { background: var(--panel); border-radius: 8px; border: 2px solid var(--line); }
+.blocks-pad { display: flex; gap: 8px; }
+.blocks-pad .pad-btn { width: 58px; height: 52px; }
+
+/* jumper and bricks */
+.runner { aspect-ratio: 400 / 320; }
+.jump-btn { width: 100%; padding: 22px; font-size: 1.4rem; touch-action: manipulation; }
+.bricks { aspect-ratio: 3 / 4; max-height: calc(100dvh - 120px); width: auto; max-width: 100%; }
+
+/* sliding puzzle */
+.slide-tile {
+  border: 3px solid var(--line); border-radius: 10px; background: #5aa9ff; color: #fff; font-weight: 900;
+  font-size: 10cqw; padding: 0; transition: top 0.1s ease-out, left 0.1s ease-out;
+}
+.slide-tile.home { background: #4fd1a5; color: var(--line); }
+
+/* sudoku */
+.sudoku { display: grid; grid-template-columns: repeat(var(--n), 1fr); grid-template-rows: repeat(var(--n), 1fr); background: #6a7fa3; gap: 2px; padding: 3px; container-type: inline-size; }
+.su-cell { min-height: 0; padding: 0; border: none; border-radius: 4px; background: #1b3352; font-size: 9cqw; font-weight: 800; color: #9cd2ff; }
+.su-cell.given { color: var(--text); background: #223d61; }
+.su-cell.sel { background: #ffd27a; color: var(--line); }
+.su-cell.bad { color: #ff6b8b; }
+.su-cell.sel.bad { background: #ff6b8b; color: #fff; }
+.su-cell.edge-r { margin-right: 7px; }
+.su-cell.edge-b { margin-bottom: 7px; }
+.numpad { display: flex; gap: 8px; flex-wrap: wrap; justify-content: center; }
+.num-btn {
+  width: 52px; height: 52px; border-radius: 14px; border: 3px solid var(--line); background: var(--panel);
+  font-size: 1.4rem; font-weight: 900; box-shadow: 0 4px 0 var(--line);
+}
+.num-btn:active { transform: translateY(2px); box-shadow: 0 2px 0 var(--line); }
+
+/* quick math */
+.math { display: flex; flex-direction: column; justify-content: center; align-items: center; gap: 8%; padding: 6%; container-type: inline-size; }
+.math-q { font-size: 15cqw; font-weight: 900; }
+.math-choices { display: grid; grid-template-columns: 1fr 1fr; gap: 12px; width: 100%; }
+.math-choice {
+  padding: 5% 0; border-radius: 16px; border: 3px solid var(--line); background: #5aa9ff; color: #fff;
+  font-size: 10cqw; font-weight: 900; box-shadow: 0 4px 0 var(--line); touch-action: manipulation;
+}
+.math-choice.right { background: #4fd1a5; color: var(--line); }
+.math-choice.wrong { background: #ff6b8b; }
+.timebar { position: relative; width: 100%; height: 30px; border-radius: 15px; background: var(--panel); border: 3px solid var(--line); overflow: hidden; }
+.timebar-fill { position: absolute; inset: 0 auto 0 0; background: #ffd27a; transition: width 1s linear; }
+.timebar span { position: relative; display: block; text-align: center; font-weight: 900; color: var(--line); line-height: 24px; }

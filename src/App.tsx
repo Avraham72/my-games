@@ -38,7 +38,8 @@ function Home({ onOpen }: { onOpen: (id: string) => void }) {
             </span>
             <span className="card-best">
               <span className="label">שיא</span>
-              {getBest(g.id)}
+              {getBest(g.id) || "—"}
+              {g.unit && getBest(g.id) > 0 && <span className="label">{g.unit}</span>}
             </span>
           </button>
         ))}
@@ -50,12 +51,13 @@ function Home({ onOpen }: { onOpen: (id: string) => void }) {
 function GameScreen({ game, onBack }: { game: GameInfo; onBack: () => void }) {
   const [score, setScore] = useState(0);
   const [best, setBest] = useState(() => getBest(game.id));
+  const low = game.best === "low";
   const onScore = useCallback(
     (s: number) => {
       setScore(s);
-      setBest(saveBest(game.id, s));
+      setBest(saveBest(game.id, s, low ? "low" : "high"));
     },
-    [game.id],
+    [game.id, low],
   );
   const Game = game.Component;
   return (
@@ -66,13 +68,15 @@ function GameScreen({ game, onBack }: { game: GameInfo; onBack: () => void }) {
         </button>
         <h1 className="title">{game.name}</h1>
         <div className="scores">
+          {!low && (
+            <div className="score">
+              <span className="label">ניקוד</span>
+              {score}
+            </div>
+          )}
           <div className="score">
-            <span className="label">ניקוד</span>
-            {score}
-          </div>
-          <div className="score">
-            <span className="label">שיא</span>
-            {best}
+            <span className="label">{low && game.unit ? `שיא (${game.unit})` : "שיא"}</span>
+            {best || "—"}
           </div>
         </div>
       </header>

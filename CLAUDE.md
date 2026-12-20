@@ -27,8 +27,10 @@ and garbled): answer in Hebrew. `README.md` (Hebrew) describes the app. Built th
 - `src/App.tsx` - home (a card per game with its best score) and the game screen (top bar: back, name, score, best).
   Opening a game pushes a history entry, so the phone's back button returns to the list.
 - `src/games/index.ts` - **the list of games** (`GAMES`), in home-screen order.
-- `src/games/types.ts` - `GameInfo` (id, Hebrew name, description, emoji icon, color, Component) and `GameProps`
-  (`onScore(score)`: the game reports its score, the app shows it and saves the best).
+- `src/games/types.ts` - `GameInfo` (id, Hebrew name, description, emoji icon, color, `best`: "high" (default) or
+  "low", `unit`, Component) and `GameProps` (`onScore(score)`). "high" games report the score on every change (the app
+  shows it live and keeps the highest); "low" games (moves, seconds) report once, when a round is won (the app keeps the
+  smallest above 0, and shows only the best in the top bar).
 - `src/games/<game>/` - one folder per game: `index.ts` (its `GameInfo`), `logic.ts` (the rules, no React),
   the component.
   - `snake/` - 17x17 grid on a canvas, wall = game over, speeds up every 5 points (75-150 ms), up to 2 queued turns,
@@ -38,9 +40,24 @@ and garbled): answer in Hebrew. `README.md` (Hebrew) describes the app. Built th
   - `tictactoe/` - modes: easy computer (wins if it can, blocks half the time, else random), hard (memoized minimax,
     never loses - checked over every game), two players on one phone. The player is X; rounds take turns starting.
     Score = wins in a row against the computer (a draw keeps it, a loss ends it); two-player rounds don't count.
+  - `memory/` - 8 pairs of emoji on 4x4; score = moves (low). `connect4/` - like tictactoe; hard = negamax with
+    alpha-beta, 5 plies + a window evaluation (~20 ms a move; checked: always beats easy). `mines/` - 9x9, 10 mines,
+    placed after the first tap away from it; dig / flag toggle, right-click flags, tapping a satisfied number opens its
+    neighbors; score = seconds (low). `simon/` ("רצף צבעים") - 4 pads with notes (`lib/sound.ts`), score = rounds.
+  - `blocks/` - a `Blocks` class (10x18, 7-bag, a random palette color per piece - not the classic color per shape -, wall kicks, ghost, levels every 10 lines); canvas; tap rotates, drag
+    moves, buttons. `runner/` ("קפיצה") - a `Runner` class, canvas 400x320, speed 260→620; an auto-player test showed
+    every obstacle can be jumped at top speed. `bricks/` - a `Breaker` class, canvas 360x480, sub-stepped collisions,
+    the paddle follows the finger, lifting it launches; a new wall per level.
+  - `slide/` - 15 puzzle shuffled by legal moves (always solvable), taps only (a swipe would also end on a tile);
+    score = moves (low). `sudoku/` - 4x4 / 6x6 generated with a unique solution; score = boards solved, kept in
+    `my-games-sudoku-solved`. `math/` - 60 s, 4 choices, harder every 5 right answers.
 - `src/lib/best.ts` - best scores, localStorage `my-games-best` (`{ [gameId]: score }`).
-- `src/lib/controls.ts` - `Dir`, `useArrowKeys`, `useSwipe` (pointer events; the board needs `touch-action: none`,
-  which `.board` has).
+- `src/lib/controls.ts` - `Dir`, `useArrowKeys`, `useSwipe(onDir, continuous, onTap)` (pointer events; the board
+  needs `touch-action: none`, which `.board` has).
+- `src/lib/loop.ts` - `useFrame(fn(dt), running)` (requestAnimationFrame), `useOnHide` (pause when the app is hidden),
+  `useSeconds`. Moving games keep their state in a class held in `useState(() => ({ g: new X(), reset() {...} }))`,
+  draw on a canvas every frame and put only what the screen shows (phase, score) in React state.
+- `src/lib/sound.ts` - `tone()` and `sounds` (good / bad / click / win), synthesized with Web Audio.
 - `src/styles.css` - all styles: dark navy background, chunky outlined cards and buttons.
 
 ## Adding a game
@@ -51,7 +68,9 @@ and garbled): answer in Hebrew. `README.md` (Hebrew) describes the app. Built th
 4. Run the checks and play it in the browser at phone size.
 
 ## Rules
-- Original look and names only: game genres are fine, but no copied art, sounds, names or trademarks of existing games.
+- Original look and names only: game genres are fine, but no copied art, sounds, names or trademarks of existing games -
+  also no trademark color schemes (the four-in-a-row board is violet with mint / pink discs, the color pads are 4 squares
+  in our palette, the falling blocks get random colors).
   Free assets only if needed (Kenney.nl / OpenGameArt, CC0), noted in the README.
 - The repo is public: no family names, photos or personal details. The commit email is the GitHub noreply address set
   in this repo's git config.

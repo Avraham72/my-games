@@ -6,12 +6,20 @@ import { readFileSync } from "node:fs";
 import sharp from "sharp";
 
 const svg = readFileSync("public/icon.svg", "utf8");
-// the background is the first <rect>; drop its rounded corners for the square versions
-const square = svg.replace(/<rect width="512" height="512" rx="112"/, '<rect width="512" height="512" rx="0"');
+// the background is the first <rect>; drop the rounded corners (of it and of any full-size layer on it) for the square versions
+const square = svg.replace(/(<rect (?:class="shine" )?width="512" height="512") rx="112"/g, '$1 rx="0"');
 const bg = /<rect width="512" height="512"[^>]*\/>/.exec(square)?.[0] ?? "";
 const defs = /<defs>[\s\S]*?<\/defs>/.exec(svg)?.[0] ?? "";
-const inner = square.replace(/<svg[^>]*>/, "").replace("</svg>", "").replace(defs, "").replace(bg, "");
-const maskable = `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 512 512">${defs}${bg}<g transform="translate(51.2 51.2) scale(0.8)">${inner}</g></svg>`;
+// layers marked class="shine" stay full size on the background; class="frame" (an edge line) is left out, since
+// Android's round mask would cut it
+const shine = square.match(/<rect class="shine"[^>]*\/>/g)?.join("") ?? "";
+const inner = square
+  .replace(/<svg[^>]*>/, "")
+  .replace("</svg>", "")
+  .replace(defs, "")
+  .replace(bg, "")
+  .replace(/<rect class="(shine|frame)"[^>]*\/>/g, "");
+const maskable = `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 512 512">${defs}${bg}${shine}<g transform="translate(51.2 51.2) scale(0.8)">${inner}</g></svg>`;
 
 const out = [
   ["icon-192.png", svg, 192],
