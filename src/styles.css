@@ -1,0 +1,110 @@
+:root {
+  --bg: #0e1a2b;
+  --panel: #172a44;
+  --text: #eef4ff;
+  --muted: #9fb3d1;
+  --line: #0b1320;
+  font-family: system-ui, "Segoe UI", Arial, sans-serif;
+  color: var(--text);
+  background: var(--bg);
+  -webkit-tap-highlight-color: transparent;
+}
+* { box-sizing: border-box; }
+html, body { margin: 0; min-height: 100%; background: linear-gradient(#13243b, var(--bg)) fixed; }
+body { overscroll-behavior: none; user-select: none; -webkit-user-select: none; }
+button { font: inherit; color: inherit; cursor: pointer; }
+
+.screen {
+  max-width: 520px;
+  margin: 0 auto;
+  min-height: 100dvh;
+  padding: calc(env(safe-area-inset-top) + 12px) 16px calc(env(safe-area-inset-bottom) + 20px);
+  display: flex;
+  flex-direction: column;
+  gap: 16px;
+}
+
+/* top bar */
+.topbar { display: flex; align-items: center; gap: 12px; min-height: 52px; }
+.title { margin: 0; font-size: 1.6rem; font-weight: 900; letter-spacing: 0.5px; flex: 1; }
+.back {
+  width: 44px; height: 44px; border-radius: 14px; border: 3px solid var(--line);
+  background: var(--panel); font-size: 1.4rem; font-weight: 900;
+}
+.scores { display: flex; gap: 8px; }
+.score, .card-best {
+  display: flex; flex-direction: column; align-items: center; justify-content: center;
+  min-width: 62px; padding: 4px 10px; border-radius: 12px; background: var(--panel);
+  border: 3px solid var(--line); font-weight: 900; font-size: 1.15rem;
+}
+.label { font-size: 0.7rem; font-weight: 700; color: var(--muted); }
+
+/* home: one card per game */
+.cards { display: flex; flex-direction: column; gap: 14px; }
+.card {
+  display: flex; align-items: center; gap: 14px; text-align: start;
+  padding: 14px; border-radius: 22px; border: 3px solid var(--line);
+  background: var(--panel); box-shadow: 0 5px 0 var(--line);
+  border-inline-start: 10px solid var(--accent);
+  transition: transform 0.08s;
+}
+.card:active { transform: translateY(3px); box-shadow: 0 2px 0 var(--line); }
+.card-icon {
+  font-size: 2.2rem; width: 64px; height: 64px; display: grid; place-items: center;
+  border-radius: 18px; background: var(--accent); border: 3px solid var(--line); flex-shrink: 0;
+}
+.card-body { flex: 1; display: flex; flex-direction: column; gap: 4px; }
+.card-name { font-size: 1.3rem; font-weight: 900; }
+.card-desc { font-size: 0.9rem; color: var(--muted); }
+
+/* a game screen */
+.game { display: flex; flex-direction: column; align-items: center; gap: 16px; }
+.board {
+  position: relative; width: 100%; aspect-ratio: 1; touch-action: none;
+  border-radius: 18px; border: 4px solid var(--line); overflow: hidden; background: var(--panel);
+}
+.overlay {
+  position: absolute; inset: 0; z-index: 5; display: flex; flex-direction: column; align-items: center;
+  justify-content: center; gap: 14px; padding: 20px; text-align: center; background: rgba(11, 19, 32, 0.72);
+}
+.overlay-title { font-size: 1.8rem; font-weight: 900; }
+.overlay-text { color: var(--text); font-size: 1rem; max-width: 260px; }
+.btn {
+  min-width: 150px; padding: 12px 22px; border-radius: 16px; border: 3px solid var(--line);
+  background: #ffb547; color: #2a1a00; font-size: 1.15rem; font-weight: 900; box-shadow: 0 4px 0 var(--line);
+}
+.btn:active { transform: translateY(2px); box-shadow: 0 2px 0 var(--line); }
+.btn-ghost { background: var(--panel); color: var(--text); }
+.hint { margin: 0; color: var(--muted); font-size: 0.9rem; text-align: center; }
+
+/* snake */
+.snake-canvas { width: 100%; height: 100%; display: block; }
+.pad { display: grid; grid-template-columns: repeat(3, 64px); grid-template-rows: repeat(2, 56px); gap: 8px; }
+.pad-btn {
+  border-radius: 16px; border: 3px solid var(--line); background: var(--panel); font-size: 1.4rem;
+  box-shadow: 0 4px 0 var(--line); touch-action: manipulation;
+}
+.pad-btn:active { transform: translateY(2px); box-shadow: 0 2px 0 var(--line); }
+.pad .up { grid-column: 2; grid-row: 1; }
+.pad .left { grid-column: 1; grid-row: 2; }
+.pad .down { grid-column: 2; grid-row: 2; }
+.pad .right { grid-column: 3; grid-row: 2; }
+
+/* 2048: cells and tiles placed by --r / --c on a 4x4 grid */
+.g2048 { --gap: 2.4%; --size: calc((100% - var(--gap) * 5) / 4); background: #102036; container-type: inline-size; }
+.cell, .tile {
+  position: absolute; width: var(--size); height: var(--size);
+  top: calc(var(--gap) + var(--r) * (var(--size) + var(--gap)));
+  left: calc(var(--gap) + var(--c) * (var(--size) + var(--gap)));
+}
+.cell { border-radius: 10px; background: #1b3352; }
+.tile { z-index: 2; transition: top 0.12s ease-out, left 0.12s ease-out; }
+.tile.gone { z-index: 1; }
+.tile-face {
+  width: 100%; height: 100%; border-radius: 10px; display: grid; place-items: center;
+  font-weight: 900; border: 3px solid var(--line); font-size: 7cqw;
+}
+.tile-face.fresh { animation: appear 0.18s 0.1s ease-out backwards; }
+.tile-face.merged { animation: pop 0.2s 0.1s ease-out; }
+@keyframes appear { from { transform: scale(0); } to { transform: scale(1); } }
+@keyframes pop { 50% { transform: scale(1.15); } }
